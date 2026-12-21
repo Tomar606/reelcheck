@@ -1,0 +1,32 @@
+name: reelcheck
+description: Block a merge or release when a short video is not ready to publish.
+inputs:
+  paths:
+    description: Video files or folders, separated by spaces. File names with spaces are not supported here.
+    required: true
+  profile:
+    description: Preset limits (reels, shorts or landscape).
+    default: reels
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - shell: bash
+      run: |
+        command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+        pip install "$GITHUB_ACTION_PATH"
+    - shell: bash
+      env:
+        PATHS: ${{ inputs.paths }}
+        PROFILE: ${{ inputs.profile }}
+      run: |
+        read -ra files <<< "$PATHS"
+        reelcheck "${files[@]}" --profile "$PROFILE" --html reelcheck-report.html
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: reelcheck-report
+        path: reelcheck-report.html
+        if-no-files-found: ignore

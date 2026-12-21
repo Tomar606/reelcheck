@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reelcheck"
+version = "0.1.0"
+description = "Release gate for short vertical videos: loudness, silence, black frames, freezes, sync and format, in one command."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Gaurav Singh Tomar" }]
+keywords = ["ffmpeg", "video", "quality-control", "reels", "shorts", "loudness"]
+classifiers = [
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Video",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+reelcheck = "reelcheck.cli:main"
+
+[project.urls]
+Source = "https://github.com/Tomar606/reelcheck"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
