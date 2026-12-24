@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -52,6 +53,18 @@ def test_cli_checks_a_folder_and_writes_both_reports(make_clip, tmp_path, capsys
     page = (tmp_path / "r.html").read_text()
     assert page.count("<figure>") == 14
     assert "1 ready, 1 blocked" in capsys.readouterr().out
+
+
+def test_folder_scan_skips_hidden_files(make_clip, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    folder = tmp_path / "exports"
+    folder.mkdir()
+    (folder / "clip.mp4").symlink_to(make_clip("good.mp4"))
+    (folder / "._clip.mp4").write_bytes(b"macOS metadata, not a video")
+    (folder / "notes.txt").write_text("not a video either")
+    assert main([str(folder), "--json", "r.json"]) == 0
+    data = json.loads((tmp_path / "r.json").read_text())
+    assert [Path(f["file"]).name for f in data["files"]] == ["clip.mp4"]
 
 
 def test_cli_usage_errors(tmp_path, monkeypatch, capsys):

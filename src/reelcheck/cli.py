@@ -40,7 +40,9 @@ def _expand(paths: list[Path]) -> list[Path]:
     files: list[Path] = []
     for path in paths:
         if path.is_dir():
-            files += sorted(p for p in path.iterdir() if p.suffix.lower() in VIDEO_SUFFIXES)
+            # Skip hidden files, such as the "._clip.mp4" copies macOS leaves on shared drives.
+            files += sorted(p for p in path.iterdir() if p.is_file()
+                            and not p.name.startswith(".") and p.suffix.lower() in VIDEO_SUFFIXES)
         elif path.is_file():
             files.append(path)
         else:

@@ -33,7 +33,7 @@ pip install git+https://github.com/Tomar606/reelcheck
 
 ```bash
 reelcheck clip.mp4                         # one file
-reelcheck exports/ --profile shorts        # every video in a folder
+reelcheck exports/ --profile shorts        # every video in a folder, hidden files skipped
 reelcheck clip.mp4 --html report.html      # a page to review by eye
 reelcheck clip.mp4 --json report.json      # for scripts
 ```
