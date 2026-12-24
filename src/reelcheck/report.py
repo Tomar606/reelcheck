@@ -99,6 +99,8 @@ def _frames(path: Path, config: Config, count: int) -> str:
         length = media.probe(path).duration
     except media.MediaError:
         return ""
+    if length <= 0:
+        return ""
     limits, out = config.limits, []
     zones = "".join(
         f'<span class="ui" style="{style}"></span>' for share, style in (

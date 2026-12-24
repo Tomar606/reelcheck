@@ -118,6 +118,8 @@ def fps(clip: Clip) -> Result:
 @check("duration")
 def duration(clip: Clip) -> Result:
     seconds, limits = clip.info.duration, clip.limits
+    if seconds <= 0:
+        raise CannotCheck("the file does not state its length")
     good = limits.min_duration <= seconds <= limits.max_duration
     want = "" if good else f", want {limits.min_duration:g} to {limits.max_duration:g} s"
     return good, f"{seconds:.1f} s{want}"

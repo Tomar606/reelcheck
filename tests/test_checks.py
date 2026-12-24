@@ -1,10 +1,12 @@
+import subprocess
 from datetime import date
 from pathlib import Path
 
 import pytest
 
-from reelcheck.checks import CHECKS, Finding, Status, exit_code, run
-from reelcheck.config import Config, Waiver
+from reelcheck.checks import CHECKS, Clip, Finding, Status, _one, exit_code, run
+from reelcheck.config import Config, Limits, Waiver
+from reelcheck.media import Info
 
 
 def statuses(path, config=None, **kwargs):
@@ -64,6 +66,26 @@ def test_unreadable_file_is_never_ready(tmp_path):
     findings = run(broken, Config())
     assert len(findings) == len(CHECKS)
     assert exit_code(findings) == 2
+
+
+@pytest.mark.parametrize(("seconds", "expected"), [(6, Status.PASS), (3, Status.FAIL)])
+def test_streamed_file_without_a_stored_length_is_measured(tmp_path, seconds, expected):
+    # Matroska written to a pipe cannot go back and store its length in the header.
+    clip = tmp_path / f"streamed-{seconds}.mkv"
+    with clip.open("wb") as out:
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+             f"testsrc2=size=1080x1920:rate=30:duration={seconds}", "-c:v", "libx264",
+             "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-f", "matroska", "-"],
+            stdout=out, check=True)
+    finding = next(f for f in run(clip, Config()) if f.check == "duration")
+    assert finding.status is expected
+    assert finding.detail.startswith(f"{seconds}.0 s")
+
+
+def test_unknown_length_is_skipped_not_failed():
+    clip = Clip(Path("x.mkv"), Info(duration=0.0, video=None, audio=None), Limits())
+    assert _one("duration", CHECKS["duration"], clip).status is Status.SKIPPED
 
 
 def test_waiver_keeps_the_reason_and_can_expire(make_clip):

@@ -86,11 +86,29 @@ def probe(path: Path) -> Info:
             None,
         )
 
+    stated = data.get("format", {}).get("duration")
     return Info(
-        duration=float(data.get("format", {}).get("duration", 0.0)),
+        duration=float(stated) if stated else _packet_end(path),
         video=first("video"),
         audio=first("audio"),
     )
+
+
+def _packet_end(path: Path) -> float:
+    """Length of a file whose header does not store it, such as a streamed Matroska or WebM.
+
+    Reads packet timestamps without decoding. Returns 0.0 when even that gives nothing.
+    """
+    result = _run(["ffprobe", "-v", "error", "-show_entries", "packet=pts_time,duration_time",
+                   "-of", "csv=p=0", str(path)])
+    end = 0.0
+    for line in result.stdout.splitlines():
+        pts, _, length = line.partition(",")
+        try:
+            end = max(end, float(pts) + float(length or 0))
+        except ValueError:
+            continue
+    return end
 
 
 def analyse(path: Path, info: Info, limits: Limits) -> Signals:
