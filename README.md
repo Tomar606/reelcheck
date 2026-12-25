@@ -105,7 +105,7 @@ A misspelled limit is an error, not a silent no-op.
 ## In GitHub Actions
 
 ```yaml
-- uses: Tomar606/reelcheck@v0.1.0
+- uses: Tomar606/reelcheck@v0.1.1
   with:
     paths: exports/
     profile: reels

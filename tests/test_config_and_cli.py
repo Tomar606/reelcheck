@@ -78,3 +78,14 @@ def test_wrong_flags_do_not_look_like_a_skipped_check():
     with pytest.raises(SystemExit) as stopped:
         main(["--nope"])
     assert stopped.value.code == 64
+
+
+def test_version_matches_the_package_and_the_readme():
+    import tomllib
+
+    from reelcheck import __version__
+
+    root = Path(__file__).resolve().parent.parent
+    stated = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+    assert __version__ == stated
+    assert f"Tomar606/reelcheck@v{stated}" in (root / "README.md").read_text()
