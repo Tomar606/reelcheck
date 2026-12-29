@@ -36,3 +36,11 @@ jobs:
       - uses: ./
         with:
           paths: clip.mp4
+      - name: Copy it into a folder and a file name with spaces
+        run: mkdir "final cuts" && cp clip.mp4 "final cuts/clip two.mp4" && cp clip.mp4 "clip three.mp4"
+      - uses: ./
+        with:
+          paths: |
+            final cuts
+            clip three.mp4
+          report-name: reelcheck-report-spaces

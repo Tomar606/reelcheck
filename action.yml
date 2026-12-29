@@ -2,11 +2,14 @@ name: reelcheck
 description: Block a merge or release when a short video is not ready to publish.
 inputs:
   paths:
-    description: Video files or folders, separated by spaces. File names with spaces are not supported here.
+    description: Video files or folders. On one line, separate them with spaces. Put one per line when a name contains a space.
     required: true
   profile:
     description: Preset limits (reels, shorts or landscape).
     default: reels
+  report-name:
+    description: Name of the uploaded HTML report. Give each call its own name when you use the action more than once in a run.
+    default: reelcheck-report
 runs:
   using: composite
   steps:
@@ -22,11 +25,20 @@ runs:
         PATHS: ${{ inputs.paths }}
         PROFILE: ${{ inputs.profile }}
       run: |
-        read -ra files <<< "$PATHS"
+        if [[ "$PATHS" == *$'\n'* ]]; then
+          files=()
+          while IFS= read -r line; do
+            line="${line#"${line%%[![:space:]]*}"}"
+            line="${line%"${line##*[![:space:]]}"}"
+            if [[ -n "$line" ]]; then files+=("$line"); fi
+          done <<< "$PATHS"
+        else
+          read -ra files <<< "$PATHS"
+        fi
         reelcheck "${files[@]}" --profile "$PROFILE" --html reelcheck-report.html
     - if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: reelcheck-report
+        name: ${{ inputs.report-name }}
         path: reelcheck-report.html
         if-no-files-found: ignore

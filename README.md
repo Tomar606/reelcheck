@@ -105,13 +105,24 @@ A misspelled limit is an error, not a silent no-op.
 ## In GitHub Actions
 
 ```yaml
-- uses: Tomar606/reelcheck@v0.1.1
+- uses: Tomar606/reelcheck@v0.1.2
   with:
     paths: exports/
     profile: reels
 ```
 
-The HTML report is attached to the run.
+The HTML report is attached to the run as `reelcheck-report`. Separate several paths with spaces, or put one per line when a name contains a space:
+
+```yaml
+- uses: Tomar606/reelcheck@v0.1.2
+  with:
+    paths: |
+      final cuts
+      intro clip.mp4
+    report-name: reelcheck-final-cuts
+```
+
+Set `report-name` when you call the action more than once in a run, because two uploads with the same name collide.
 
 ## Development
 

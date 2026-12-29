@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 (2026-12-29)
+
+GitHub Action
+
+- `paths` accepts one path per line, so file and folder names with spaces work. A single line is still split on spaces.
+- New `report-name` input, so the action can run more than once in a workflow run without the report uploads colliding.
+
 ## 0.1.1 (2026-12-25)
 
 Fixes
